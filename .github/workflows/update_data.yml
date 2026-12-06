@@ -15,16 +15,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - run: pip install yfinance pandas requests
-      - name: Unduh 900 Saham BEI
+      - run: pip install yfinance pandas
+      - name: Unduh Data Saham BEI
         run: |
           python - << 'EOF'
-          import json, time, requests, yfinance as yf
-          u = "https://raw.githubusercontent." + "com/wildan3105/daftar-saham-idx/main/saham.json"
-          tickers = [x["kode"] + ".JK" for x in requests.get(u).json() if len(x.get("kode", "")) == 4]
+          import json, time, yfinance as yf
+          codes = [
+            "BBCA","BBRI","BMRI","BBNI","BRIS","BTPS","BBTN","ARTO","NISP","BNGA","BDMN","PNBN","BTPN","BJBR","BJTM","BBKP","BBYB","AGRO","BANK","BACA",
+            "TLKM","ISAT","EXCL","MTEL","TOWR","TBIG","GOTO","BUKA","EMTK","SCMA","MNCN","LINK","WIFI","CENT","BALI","GHON","IBST","SUPR","LUCK","MCAS",
+            "ASII","AUTO","UNTR","IMAS","GJTL","SMSM","DRMA","BRAM","GDYR","MASA","ADRO","PTBA","ITMG","INDY","HRUM","BYAN","BUMI","DEWA","DOID","MBAP",
+            "BSSR","GEMS","KKGI","MYOH","TOBA","ABMM","BORN","ARII","GTBO","SMMT","AMMN","MDKA","ANTM","INCO","TINS","MBMA","NCKL","BRMS","PSAB","DKFT",
+            "ZINC","CITA","NIKL","SQMI","ARCI","UNSP","SIMP","LSIP","AALI","TAPG","DSNG","SSMS","STAA","SMAR","TBLA","BWPT","GZCO","PALM","SGRO","JAWA",
+            "BREN","TPIA","CUAN","PTRO","PGEO","PGAS","AKRA","MEDC","ELSA","RAJA","ENRG","ESSA","SRTG","INPP","SHIP","SOCI","BULL","LEAD","WINS","TMAS",
+            "SMDR","NELY","PSSI","MBSS","HITS","TCPI","CBPE","HAIS","GTSI","HUMI","ICBP","INDF","MYOR","UNVR","KLBF","SIDO","CPIN","JPFA","MAIN","SIPD",
+            "ULTJ","CMRY","ROTI","GOOD","CLEO","ADES","MLBI","DLTA","HMSP","GGRM","WIIM","ITIC","KAEF","TSPC","DVLA","PEHA","PYFA","MERK","SOHO","IRRA",
+            "AMRT","MIDI","ACES","MAPI","MAPA","ERAA","RALS","LPPF","MPPA","HERO","SONA","CSAP","ECII","TELE","TRIO","DAYA","KOIN","MICE","WOOD","CINT",
+            "BSDE","CTRA","PWON","SMRA","PANI","ASRI","DILD","APLN","LPKR","LPCK","BEST","DMAS","KIJA","SSIA","PURN","JRPT","MTLA","MKPI","DUTI","PLIN",
+            "SMGR","INTP","WTON","WSBP","SMBR","CMNT","INKP","TKIM","FASW","SPMA","KDSI","ALDO","INRU","TIRT","JSMR","CMNP","META","WIKA","PTPP","ADHI",
+            "WSKT","WEGE","WIKA","TOTL","ACST","NRCA","JKON","PBSA","DGIK","IDPR","BIRD","ASSA","TRJA","WEHA","TAXI","BLUE","SAFE","HEAL","MIKA","SILO",
+            "SAME","PRDA","PRIM","BMHS","CARE","SRAJ","RSGK","MTMH","PRAY","DGNS"
+          ]
+          tickers = list(set([c + ".JK" for c in codes]))
           out = {}
-          for i in range(0, len(tickers), 150):
-              batch = tickers[i:i+150]
+          for i in range(0, len(tickers), 100):
+              batch = tickers[i:i+100]
               raw = yf.download(batch, period="3mo", interval="1d", group_by="ticker", threads=True, progress=False)
               for t in batch:
                   try:
