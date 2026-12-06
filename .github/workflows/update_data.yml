@@ -18,11 +18,10 @@ jobs:
       - run: pip install yfinance pandas requests
       - name: Unduh 900 Saham BEI
         run: |
-          python -c '
+          python - << 'EOF'
           import json, time, requests, yfinance as yf
-          url = "https://raw.githubusercontent." + "com/wildan3105/daftar-saham-idx/main/saham.json"
-
-          tickers = [f"{x[\"kode\"]}.JK" for x in requests.get(url).json() if len(x.get("kode","")) == 4]
+          u = "https://raw.githubusercontent." + "com/wildan3105/daftar-saham-idx/main/saham.json"
+          tickers = [x["kode"] + ".JK" for x in requests.get(u).json() if len(x.get("kode", "")) == 4]
           out = {}
           for i in range(0, len(tickers), 150):
               batch = tickers[i:i+150]
@@ -33,11 +32,12 @@ jobs:
                       if len(df) >= 20:
                           code = t.replace(".JK", "")
                           out[code] = [{"o": round(float(r.Open),2), "h": round(float(r.High),2), "l": round(float(r.Low),2), "c": round(float(r.Close),2), "v": int(r.Volume), "val": round(float(r.Close*r.Volume),0)} for _, r in df.tail(65).iterrows()]
-                  except Exception: pass
+                  except Exception:
+                      pass
               time.sleep(1)
           with open("market_data.json", "w") as f:
               json.dump({"updated": time.strftime("%Y-%m-%d %H:%M UTC"), "stocks": out}, f)
-          '
+          EOF
       - name: Simpan Hasil ke GitHub
         run: |
           git config user.name "github-actions"
