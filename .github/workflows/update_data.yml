@@ -1,0 +1,47 @@
+name: Update Data Saham BEI
+on:
+  schedule:
+    - cron: '30 9 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install yfinance pandas requests
+      - name: Unduh 900 Saham BEI
+        run: |
+          python -c '
+          import json, time, requests, yfinance as yf
+          url = "https://raw.githubusercontent." + "com/wildan3105/daftar-saham-idx/main/saham.json"
+
+          tickers = [f"{x[\"kode\"]}.JK" for x in requests.get(url).json() if len(x.get("kode","")) == 4]
+          out = {}
+          for i in range(0, len(tickers), 150):
+              batch = tickers[i:i+150]
+              raw = yf.download(batch, period="3mo", interval="1d", group_by="ticker", threads=True, progress=False)
+              for t in batch:
+                  try:
+                      df = raw[t].dropna()
+                      if len(df) >= 20:
+                          code = t.replace(".JK", "")
+                          out[code] = [{"o": round(float(r.Open),2), "h": round(float(r.High),2), "l": round(float(r.Low),2), "c": round(float(r.Close),2), "v": int(r.Volume), "val": round(float(r.Close*r.Volume),0)} for _, r in df.tail(65).iterrows()]
+                  except Exception: pass
+              time.sleep(1)
+          with open("market_data.json", "w") as f:
+              json.dump({"updated": time.strftime("%Y-%m-%d %H:%M UTC"), "stocks": out}, f)
+          '
+      - name: Simpan Hasil ke GitHub
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add market_data.json
+          git commit -m "Update data harian BEI" || exit 0
+          git push
